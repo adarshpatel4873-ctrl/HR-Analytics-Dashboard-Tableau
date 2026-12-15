@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workforce Vital Signs — HR Analytics &amp; Attrition Diagnostic</title>
+  <style>
+    :root {
+      --bg-paper: #f6f4ef;
+      --bg-card: #ffffff;
+      --ink-primary: #1a2430;
+      --ink-secondary: #4d5b6a;
+      --accent-terracotta: #c85a32;
+      --accent-terracotta-soft: #f5e6e0;
+      --accent-navy: #20364c;
+      --accent-navy-soft: #e6ecf2;
+      --border-subtle: #dcd7cd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    .page-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 2px 10px rgba(26, 36, 48, 0.04);
+    }
+
+    .page-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-terracotta);
+      background: var(--accent-terracotta-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      line-height: 1.15;
+      color: var(--ink-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      color: var(--ink-primary);
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.5rem;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      color: var(--accent-navy);
+      margin-bottom: 0.4rem;
+    }
+
+    p {
+      color: var(--ink-secondary);
+    }
+
+    .subtitle {
+      font-size: 1.15rem;
+      color: var(--ink-secondary);
+      margin-bottom: 1rem;
+    }
+
+    .footer-note {
+      margin-top: 1.25rem;
+      font-size: 0.8rem;
+      color: #778492;
+      text-align: right;
+    }
+
+    /* Hero */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .hero-art {
+      display: flex;
+      justify-content: center;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 1.1rem;
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .kpi-value.alert {
+      color: var(--accent-terracotta);
+    }
+
+    .callout {
+      background: var(--accent-terracotta-soft);
+      border-left: 4px solid var(--accent-terracotta);
+      padding: 0.9rem 1.1rem;
+      border-radius: 0 8px 8px 0;
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    /* Architecture Flow */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .flow-col {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 1.15rem;
+    }
+
+    .flow-col.output {
+      background: var(--accent-terracotta-soft);
+      border-color: var(--accent-terracotta);
+    }
+
+    .engine-box {
+      background: #fff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 0.65rem 0.75rem;
+      margin-top: 0.6rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    code.formula {
+      display: block;
+      margin-top: 0.6rem;
+      background: #fff;
+      padding: 0.65rem;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      color: var(--accent-terracotta);
+      font-weight: 700;
+    }
+
+    /* Bars */
+    .bar-row {
+      margin-bottom: 1rem;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 14px;
+      background: var(--accent-navy-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent-navy);
+      border-radius: 999px;
+    }
+
+    .bar-fill.hot {
+      background: var(--accent-terracotta);
+    }
+
+    /* Gender Cards */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    .stat-box {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+
+    .stat-box.highlight {
+      border-color: var(--accent-terracotta);
+      background: #fffaf8;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 0.7rem 0.85rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      background: var(--bg-paper);
+      color: var(--accent-navy);
+      font-weight: 700;
+    }
+
+    tr.peak-row td {
+      background: var(--accent-terracotta-soft);
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    /* Persona & Action Cards */
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .persona-card {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-subtle);
+      border-top: 4px solid var(--accent-terracotta);
+      border-radius: 10px;
+      padding: 1.1rem;
+    }
+
+    @media (max-width: 768px) {
+      .hero-grid,
+      .flow-grid,
+      .two-col,
+      .three-col {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Page 1: Title & Visual Cover -->
+    <section class="page-section">
+      <span class="page-tag">Page 1 • Cover</span>
+      <div class="hero-grid">
+        <div>
+          <h1>Workforce Vital Signs</h1>
+          <p class="subtitle">HR Analytics &amp; Attrition Diagnostic</p>
+          <p>A diagnostic analysis of workforce attrition volume, churn velocity, demographic fault lines, and early-warning satisfaction signals across the organization.</p>
+          <div class="footer-note" style="text-align:left;">Gemini Notebook</div>
+        </div>
+        <div class="hero-art">
+          <svg width="220" height="240" viewBox="0 0 220 240" role="img" aria-label="Stylized anatomical figure with fractured terracotta shoulder blocks">
+            <circle cx="95" cy="55" r="32" fill="none" stroke="#6c7a89" stroke-width="2" />
+            <path d="M95 87 L95 220 M45 115 L145 115 M62 87 C62 110, 128 110, 128 87" fill="none" stroke="#8d99a6" stroke-width="1.2" />
+            <path d="M55 115 C35 135, 32 180, 38 225 L145 225 C150 180, 145 135, 125 115 Z" fill="none" stroke="#4d5b6a" stroke-width="2" />
+            <polygon points="108,102 128,96 122,118" fill="#c85a32" stroke="#1a2430" stroke-width="1" />
+            <polygon points="134,104 156,112 142,126" fill="#c85a32" stroke="#1a2430" stroke-width="1" />
+            <polygon points="164,116 182,110 176,128" fill="#c85a32" stroke="#1a2430" stroke-width="1" />
+            <polygon points="102,126 132,124 126,146" fill="#c85a32" stroke="#1a2430" stroke-width="1" />
+            <polygon points="138,132 162,136 150,152" fill="#c85a32" stroke="#1a2430" stroke-width="1" />
+            <polygon points="170,138 192,146 178,158" fill="#c85a32" stroke="#1a2430" stroke-width="1" />
+            <polygon points="82,144 114,148 96,178" fill="#c85a32" stroke="#1a2430" stroke-width="1" />
+            <polygon points="120,152 144,158 130,174" fill="#c85a32" stroke="#1a2430" stroke-width="1" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page 2: The Organizational Baseline -->
+    <section class="page-section">
+      <span class="page-tag">Page 2 • Baseline</span>
+      <h2>The Organizational Baseline</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Employees</div>
+          <div class="kpi-value">1,470</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Attrition Count</div>
+          <div class="kpi-value alert">237</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Active Employees</div>
+          <div class="kpi-value">1,233</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Attrition Rate</div>
+          <div class="kpi-value alert">16.12%</div>
+        </div>
+      </div>
+      <div class="callout">Baseline Organizational Average Age: <strong>36.92 years</strong>.</div>
+      <div class="footer-note">Gemini Notebook</div>
+    </section>
+
+    <!-- Page 3: Diagnostic Methodology and System Scope -->
+    <section class="page-section">
+      <span class="page-tag">Page 3 • Methodology</span>
+      <h2>Diagnostic Methodology and System Scope</h2>
+      <div class="flow-grid">
+        <div class="flow-col">
+          <h3>Raw Input</h3>
+          <p><strong>Dataset:</strong> HR Data.xlsx</p>
+          <p style="margin-top:0.5rem;">1,470 absolute employee records across 39 distinct dimensional columns.</p>
+        </div>
+        <div class="flow-col">
+          <h3>The Processing Engine</h3>
+          <div class="engine-box">Dynamic Age Bin Sizing (2.0 to 10.0 steps)</div>
+          <div class="engine-box">Shared Education Cross-Filtering</div>
+          <div class="engine-box">Multivariate Selection Filtering (Department, Education, Gender)</div>
+        </div>
+        <div class="flow-col output">
+          <h3>Calculated Output</h3>
+          <p>Core Attrition Logic:</p>
+          <code class="formula">sum([Attrition]) / sum([Employee Count])</code>
+        </div>
+      </div>
+      <div class="footer-note">Gemini Notebook</div>
+    </section>
+
+    <!-- Page 4: Departmental Hotspots -->
+    <section class="page-section">
+      <span class="page-tag">Page 4 • Departments</span>
+      <h2>Departmental Hotspots: Volume vs. Velocity</h2>
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span>R&amp;D — 133 Departures (56.12% of total volume)</span>
+          <span>13.84% Rate</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 67%;"></div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span>Sales — 92 Departures (38.82% of total volume) • Critical Velocity Churn</span>
+          <span style="color: var(--accent-terracotta);">20.63% Rate</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill hot" style="width: 100%;"></div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span>HR — 12 Departures</span>
+          <span>19.05% Rate</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 92%;"></div>
+        </div>
+      </div>
+      <div class="footer-note">Gemini Notebook</div>
+    </section>
+
+    <!-- Page 5: The Education Pipeline Leak -->
+    <section class="page-section">
+      <span class="page-tag">Page 5 • Education Pipeline</span>
+      <h2>The Education Pipeline Leak</h2>
+      <div class="two-col">
+        <div>
+          <div class="bar-row">
+            <div class="bar-meta"><span>Life Sciences</span><span>89</span></div>
+            <div class="bar-track"><div class="bar-fill hot" style="width: 100%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span>Medical</span><span>63</span></div>
+            <div class="bar-track"><div class="bar-fill hot" style="width: 71%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span>Marketing</span><span>35</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width: 39%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span>Technical Degree</span><span>32</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width: 36%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span>Other</span><span>11</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width: 12%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-meta"><span>Human Resources</span><span>7</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width: 8%;"></div></div>
+          </div>
+        </div>
+        <div class="callout" style="align-self: center;">
+          Highly specialized fields (Life Sciences &amp; Medical = 152 departures) account for over <strong>64%</strong> of total organizational attrition, correlating directly with the massive R&amp;D volume drain.
+        </div>
+      </div>
+      <div class="footer-note">Gemini Notebook</div>
+    </section>
+
+    <!-- Page 6: Demographic Fault Lines: Gender Disparity -->
+    <section class="page-section">
+      <span class="page-tag">Page 6 • Gender Disparity</span>
+      <h2>Demographic Fault Lines: Gender Disparity</h2>
+      <div class="two-col">
+        <div class="stat-box highlight">
+          <h3>Male Workforce (882 Total Employees)</h3>
+          <p class="kpi-value alert" style="margin: 0.4rem 0;">150 Attritions (17.01% Rate)</p>
+          <p>Represents <strong>63.29%</strong> of all organizational attrition. Male employees are churning at a significantly higher absolute volume and relative rate than their female counterparts.</p>
+        </div>
+        <div class="stat-box">
+          <h3>Female Workforce (588 Total Employees)</h3>
+          <p class="kpi-value" style="margin: 0.4rem 0;">87 Attritions (14.80% Rate)</p>
+          <p>Accounts for 36.71% of total attrition with a lower relative turnover rate.</p>
+        </div>
+      </div>
+      <div class="footer-note">Gemini Notebook</div>
+    </section>
+
+    <!-- Page 7: Demographic Fault Lines: The Age Cliff -->
+    <section class="page-section">
+      <span class="page-tag">Page 7 • Age Cliff</span>
+      <h2>Demographic Fault Lines: The Age Cliff</h2>
+      <p style="margin-bottom: 1rem;"><strong>Baseline Average:</strong> 36.92 Years</p>
+      <svg width="100%" height="210" viewBox="0 0 760 210" role="img" aria-label="Age distribution curve showing early-career drop-off before age 35">
+        <line x1="40" y1="170" x2="730" y2="170" stroke="#9aa5b1" stroke-width="1.5" />
+        <!-- Highlighted 25-34 cliff band -->
+        <rect x="145" y="15" width="135" height="155" fill="#c85a32" opacity="0.22" />
+        <!-- Distribution curve -->
+        <path d="M 45 170 C 100 168, 150 45, 220 35 C 295 25, 360 120, 460 152 C 560 166, 660 169, 720 170 L 720 170 L 45 170 Z" fill="#20364c" />
+        <!-- Baseline average line (~36.92 yrs) -->
+        <line x1="335" y1="15" x2="335" y2="170" stroke="#4d5b6a" stroke-width="1.5" stroke-dasharray="5,5" />
+        <!-- Callout box -->
+        <rect x="415" y="22" width="310" height="82" rx="6" fill="#f5e6e0" stroke="#1a2430" stroke-width="1.2" />
+        <text x="427" y="42" font-size="12" font-weight="700" fill="#1a2430">Severe early-career drop-off.</text>
+        <text x="427" y="60" font-size="11.5" fill="#1a2430">Massive attrition volume occurs just before</text>
+        <text x="427" y="76" font-size="11.5" fill="#1a2430">employees reach the organizational average age,</text>
+        <text x="427" y="92" font-size="11.5" fill="#1a2430">threatening the future leadership pipeline.</text>
+        <line x1="415" y1="62" x2="235" y2="62" stroke="#9b3b1b" stroke-width="1.8" />
+        <!-- X-axis labels -->
+        <g font-size="11" fill="#4d5b6a" text-anchor="middle">
+          <text x="75" y="188">20-24</text>
+          <text x="155" y="188">25-29</text>
+          <text x="235" y="188">30-34</text>
+          <text x="315" y="188">35-39</text>
+          <text x="395" y="188">40-44</text>
+          <text x="475" y="188">45-49</text>
+          <text x="555" y="188">50-54</text>
+          <text x="635" y="188">55-59</text>
+          <text x="705" y="188">60+</text>
+          <text x="385" y="205" font-weight="700" fill="#1a2430">Age</text>
+        </g>
+      </svg>
+      <div class="footer-note">Gemini Notebook</div>
+    </section>
+
+    <!-- Page 8: Synthesis: The Intersectional Risk Matrix -->
+    <section class="page-section">
+      <span class="page-tag">Page 8 • Intersectional Matrix</span>
+      <h2>Synthesis: The Intersectional Risk Matrix</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Age Band</th>
+            <th>Female Attrition</th>
+            <th>Male Attrition</th>
+            <th>Combined Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Under 25</td>
+            <td>18</td>
+            <td>20</td>
+            <td>38</td>
+          </tr>
+          <tr class="peak-row">
+            <td>25–34</td>
+            <td>43</td>
+            <td>69</td>
+            <td>112</td>
+          </tr>
+          <tr>
+            <td>35–44</td>
+            <td>14</td>
+            <td>37</td>
+            <td>51</td>
+          </tr>
+          <tr>
+            <td>45–54</td>
+            <td>9</td>
+            <td>16</td>
+            <td>25</td>
+          </tr>
+          <tr>
+            <td>Over 55</td>
+            <td>3</td>
+            <td>8</td>
+            <td>11</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        The intersection of <strong>Male gender</strong> and the <strong>25–34 age bracket</strong> yields <strong>112 total departures</strong>—with Males making up <strong>69</strong> of those. This represents the highest single concentration of flight risk in the entire organization.
+      </div>
+      <div class="footer-note">Gemini Notebook</div>
+    </section>
+
+    <!-- Page 9: The Qualitative Layer: Job Satisfaction Density -->
+    <section class="page-section">
+      <span class="page-tag">Page 9 • Satisfaction Matrix</span>
+      <h2>The Qualitative Layer: Job Satisfaction Density</h2>
+      <p style="margin-bottom: 0.75rem;">
+        <strong>Legend:</strong> Square Size = Total Employee Count • Color Scale = Satisfaction Density (<strong>Terracotta</strong> = Risk, <strong>Navy</strong> = Stable) across Job Satisfaction Ratings (1 to 4) by Specific Job Roles.
+      </p>
+      <svg width="100%" height="210" viewBox="0 0 600 210" role="img" aria-label="Satisfaction density grid across job roles and satisfaction ratings 1 to 4">
+        <rect x="110" y="10" width="460" height="160" fill="#faf8f4" stroke="#cbd2d9" />
+        <!-- Grid lines -->
+        <line x1="225" y1="10" x2="225" y2="170" stroke="#d9e2ec" />
+        <line x1="340" y1="10" x2="340" y2="170" stroke="#d9e2ec" />
+        <line x1="455" y1="10" x2="455" y2="170" stroke="#d9e2ec" />
+        <line x1="110" y1="42" x2="570" y2="42" stroke="#d9e2ec" />
+        <line x1="110" y1="74" x2="570" y2="74" stroke="#d9e2ec" />
+        <line x1="110" y1="106" x2="570" y2="106" stroke="#d9e2ec" />
+        <line x1="110" y1="138" x2="570" y2="138" stroke="#d9e2ec" />
+        <!-- Risk squares (terracotta) -->
+        <rect x="160" y="19" width="14" height="14" fill="#c85a32" />
+        <rect x="272" y="17" width="18" height="18" fill="#b84a27" />
+        <rect x="158" y="50" width="18" height="18" fill="#c85a32" />
+        <rect x="268" y="46" width="26" height="26" fill="#b04322" />
+        <rect x="155" y="78" width="24" height="24" fill="#d4724a" />
+        <rect x="272" y="83" width="18" height="18" fill="#c85a32" />
+        <rect x="160" y="115" width="14" height="14" fill="#c85a32" />
+        <rect x="268" y="110" width="26" height="26" fill="#b84a27" />
+        <rect x="160" y="147" width="14" height="14" fill="#d4724a" />
+        <rect x="270" y="144" width="22" height="22" fill="#d4724a" />
+        <!-- Stable squares (navy) -->
+        <rect x="388" y="18" width="16" height="16" fill="#20364c" />
+        <rect x="496" y="12" width="32" height="32" fill="#182b3e" />
+        <rect x="390" y="51" width="12" height="12" fill="#20364c" />
+        <rect x="498" y="45" width="28" height="28" fill="#182b3e" />
+        <rect x="390" y="83" width="12" height="12" fill="#20364c" />
+        <rect x="497" y="77" width="30" height="30" fill="#2b4863" />
+        <rect x="388" y="115" width="16" height="16" fill="#20364c" />
+        <rect x="496" y="109" width="32" height="32" fill="#2b4863" />
+        <rect x="390" y="147" width="12" height="12" fill="#3b6082" />
+        <rect x="495" y="140" width="34" height="34" fill="#4f779c" />
+        <!-- Axis labels -->
+        <text x="24" y="95" font-size="12" font-weight="700" fill="#1a2430" transform="rotate(-90 24 95)" text-anchor="middle">Specific Job Roles</text>
+        <text x="340" y="198" font-size="12" font-weight="700" fill="#1a2430" text-anchor="middle">Job Satisfaction Ratings (1 to 4)</text>
+      </svg>
+      <div class="callout">
+        This matrix functions as a predictive early warning system. By identifying large employee clusters (large squares) suffering from low satisfaction ratings (terracotta hues), we can predict and intercept attrition before it mathematically registers.
+      </div>
